@@ -6,60 +6,60 @@ disable-model-invocation: true
 
 # Implement Spec v2
 
-Preserve Matt Pocock's task-graph/frontier/worktree core and apply the repository standard in `AGENTS.override.md`.
+Preserve Matt Pocock's dependency-graph/frontier/worktree core and apply the repository's canonical Sol/Luna orchestration standard.
 
-## Roles
+## Canonical authority and roles
 
-- Planning Authority: external ChatGPT GPT-5.6 Sol XHigh.
-- Manager: Luna Max; owns graph/frontier/ledger/dispatch/review-fix-merge coordination and writes no product code.
-- Implementer/fix/merger: Luna XHigh.
-- Task reviewer: fresh Luna XHigh, read-only, never the implementer/fixer being reviewed.
-- Coordinated-wave Release Authority: fresh Codex Sol XHigh `CODEX_SOL_RELEASE_ORCHESTRATOR`.
+Read root `AGENTS.md` first, then applicable narrower repository/subproject authorities, governing issue/spec/ADR and approved plan. Do not require or recreate a root `AGENTS.override.md`; the owner-wide standard lives in canonical `AGENTS.md`.
 
-Read the override, existing `AGENTS.md` when present, governing issue/spec/ADR and approved plan before dispatch.
+- External **ChatGPT GPT-5.6 Sol XHigh** = Planning Authority for plan-required work.
+- **Luna Max** = manager only: graph, safe frontier, canonical run state, dispatch and review/fix/merge coordination; no product-code edits.
+- **Luna XHigh** = implementation, fixes and intent-aware merger work.
+- **Fresh Luna XHigh** = independent read-only exact-head reviewer; never the implementer/fixer being reviewed.
+- **Fresh Codex Sol XHigh** = coordinated-wave release/integration authority.
+
+Do not silently substitute or collapse roles. Existing project rules remain binding except where canonical `AGENTS.md` explicitly supersedes older execution topology for new runs.
 
 ## Plan gate
 
-Verify the plan exists, belongs to the work, covers every normative requirement/decision/acceptance/testing obligation, and leaves no material product/UX/domain/persistence/API/migration/security/architecture decision to the implementation agents.
+Verify the approved plan exists, belongs to the work, covers every normative requirement/decision/acceptance/testing obligation and leaves no material product/UX/domain/persistence/API/migration/security/architecture decision to execution agents. Missing plan → `BLOCKED: PLAN_REQUIRED`. Material gap → `BLOCKED: PLAN_INCOMPLETE` with the concrete gap. Do not create/materially rewrite missing planning. `PLAN_NOT_REQUIRED` is valid only when explicitly set by the external planning authority for a small isolated/mechanical change.
 
-Missing required plan → `BLOCKED: PLAN_REQUIRED`. Material planning gap → `BLOCKED: PLAN_INCOMPLETE` with the concrete gap. Do not create/rewrite the plan inside `implement-spec`. `PLAN_NOT_REQUIRED` is valid only when the external planning owner explicitly sets it for a small mechanical/isolated change.
+## Safe frontier and run state
 
-## Safe frontier
+Compute blocker-ready tasks, then remove unsafe concurrency. Parallelize only when blockers are integrated, planned write-sets are disjoint or ownership is explicitly partitioned, shared foundations/ownership are settled, and shared schemas/primitives/interfaces/config/migrations/generated assets/test harnesses will not be mutated unsafely in parallel. Dependency-ready alone is insufficient.
 
-Compute blocker-ready tasks, then remove unsafe write overlap. Parallelize only when blockers are integrated and write ownership is disjoint or explicitly partitioned. Shared schemas, central primitives/interfaces, project/config, migrations, generated assets and shared test harnesses are serialized unless the plan cleanly splits ownership.
+Record task/status, approved base SHA, branch/worktree, allowed write-set, implementation head, verification, reviewer identity/head/verdict, fix head, integration head and merge state. If repository policy already defines canonical operational state, represent the ledger there or through its canonical evidence mechanism; never create a competing status system.
 
-Maintain a resumable ledger with task/status, approved base, branch/worktree, write-set, implementation head, verification, reviewer verdict/head, fix head and integration/merge state.
+## Implementation, review and integration
 
-## Worker loop
+Each Luna-XHigh worker gets one bounded task, exact plan section, write ownership/non-ownership, exact base, integrated blockers, tests and acceptance evidence. Start newly unblocked work from the **current applicable integration HEAD after all blockers are integrated**. A plan-defined alternate base is valid only if it contains every integrated blocker and is equivalent to the applicable integration state for that slice.
 
-Each Luna-XHigh worker gets one bounded task, exact plan section, allowed/non-owned write surfaces, exact base, integrated blocker commits, required tests and acceptance evidence. Newly unblocked workers start from the latest applicable integration HEAD after blockers are integrated, not a stale branch.
+Implement only the owned slice and run focused verification/TDD at applicable seams. Commit/push behavior must obey any narrower project/subproject Human Gate.
 
-Implement only the owned slice, use TDD at applicable stable seams, run focused verification, commit, and report the exact head plus evidence.
+After each implementation completion, Luna Max dispatches a **fresh Luna-XHigh read-only reviewer against the exact implementation head**. Critical/Important findings go to Luna-XHigh fix → affected verification → a **different fresh Luna-XHigh reviewer of the new exact head**. Repeat until blocking findings are gone or a plan gap is exposed. Minor findings are fixed when cheap or explicitly dispositioned.
 
-After every implementation, Luna Max dispatches a **fresh read-only Luna XHigh reviewer** against that exact head. Critical/Important findings go to a Luna-XHigh fix worker, then verification and a **different fresh reviewer** of the new exact head. Repeat until blocking findings are gone or a plan gap is exposed. Independent fixes may run concurrently only with safely disjoint write-sets.
+A Luna-XHigh merger integrates reviewed output by intent and runs focused integration verification. If merge/rebase/cherry-pick/conflict resolution or another integration action creates a head/tree different from the independently reviewed implementation head, dispatch a **fresh Luna-XHigh read-only review of the actual integration HEAD** before marking the task integrated or advancing the frontier. Findings use the same fix/verification/different-fresh-review loop.
 
-A Luna-XHigh merger integrates reviewed work **by intent** against the plan/spec and current integrated behavior. Run focused integration verification before marking the task integrated. Recompute the safe frontier immediately from the actual new integration HEAD.
+A standalone or independently mergeable workstream is not merge-eligible until its **final exact integration head** has a current independent read-only review. For coordinated waves, keep reviewed workstream heads stable and hand directly from Luna Max to fresh Codex Sol XHigh; no routine return to the user/external planner.
 
-## Workstream gate
+## Closed coordinated-wave release
 
-Implementation-complete requires every plan task integrated, complete plan/spec coverage, truthful required checks, no unresolved Critical/Important fresh-Luna findings, satisfied acceptance evidence, and a recorded exact integration head. A coordinated wave does not become release-complete merely because each issue PR is individually ready.
+Fresh Codex Sol XHigh independently reviews final workstream heads and combined state, chooses integration strategy from approved plans/diffs, delegates mechanical integration and product-code fixes to Luna XHigh, requires focused/full gates, dispatches a fresh Luna-XHigh whole-wave read-only review, reviews the exact combined head itself, and after every material fix requires verification → fresh Luna re-review → Sol re-review. Loop until approved or genuinely blocked.
 
-## Closed wave release
+Preferred target: `Critical 0 / Important 0 / Minor 0`. `SOL_RELEASE_APPROVED` requires Critical=0 and Important=0, explicit Minor disposition and truthful non-PASS external-gate status.
 
-When all coordinated workstreams are implementation-complete and Luna-reviewed, Luna Max MUST dispatch a **fresh Codex Sol XHigh** `CODEX_SOL_RELEASE_ORCHESTRATOR`; do not return to the user/external planning owner for routine final integration approval.
+## SHA/base binding and landing
 
-Sol independently reviews all final workstream heads and the combined integrated head, chooses integration strategy, delegates mechanical merges and product-code fixes to Luna XHigh, requires focused/full gates plus a fresh Luna whole-wave read-only review, and after every material fix requires verification → fresh Luna re-review → Sol re-review.
+Approval is bound to the exact reviewed integration/head SHA **and the exact reviewed target/base SHA**. Any commit, rebase, generated-file change, conflict resolution, approved-head movement or target/base movement before landing invalidates it.
 
-Product code remains Luna-XHigh work; Sol owns release judgment and coordination. Preferred target: `Critical 0 / Important 0 / Minor 0`. `SOL_RELEASE_APPROVED` requires at least Critical=0 and Important=0, explicit Minor disposition, and truthful handling of every non-PASS external gate.
+Immediately before merge, re-read both PR/integration HEAD and target/base HEAD and require both to match the approved tuple. Use an expected-head guard where supported. Mechanical landing of the exact approved content against the unchanged reviewed base is closeout; verify the resulting target HEAD/tree and merged PR state. If landing requires conflict/content changes, the base moved, or repository policy requires an atomic base guard the platform cannot provide, stop for fresh review/gate.
 
-Approval is exact-SHA-bound. Any commit, rebase, generated-file change, conflict resolution or target-head movement invalidates approval and requires review of the new head. Use an expected-head guard for mechanical merge where supported.
+## Gate truth and Human Gates
 
-Never relabel unavailable/external CI or security evidence as PASS. If policy does not permit release with the recorded blocker, return `BLOCKED: EXTERNAL_GATE`.
+Never turn missing evidence into positive evidence. Unavailable/external CI or security checks remain blocked/unknown. A required unavailable gate may be bypassed only if canonical repository policy already marks it optional, or if that policy itself defines a Human Gate for a waiver and the required human authorization is recorded. An external Sol plan alone cannot waive required validation. Do not invent new Human Gates not present in canonical policy.
 
-After merge, verify the resulting target HEAD, update/close constituent work items, and make that merged HEAD the authority for the next planning cycle.
+Routine validated repository code merge after required independent exact-head approval is not itself a Human Gate only where canonical repository policy grants that authority. Preserve every genuine repository/subproject Human Gate.
 
-Routine validated code merge is not itself a Human Gate; genuine repository-specific gates for unresolved product/safety/legal/privacy/pricing decisions, destructive/irreversible actions, credentials/signing, production deployment, publishing/store submission and validation waivers remain binding.
+## Completion and attribution
 
-## Upstream attribution
-
-Derived from Matt Pocock's `mattpocock/skills` `implement-spec` workflow under the MIT license. See `.agents/skills/LICENSE.mattpocock`.
+After permitted merge, verify target HEAD and work-item state; the merged target becomes codebase authority. Derived from Matt Pocock's `mattpocock/skills` `implement-spec` workflow under the MIT license; see `.agents/skills/LICENSE.mattpocock`.
